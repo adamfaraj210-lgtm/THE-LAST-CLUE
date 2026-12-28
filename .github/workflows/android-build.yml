@@ -1,0 +1,35 @@
+name: Build THE LAST CLUE APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Unity project
+        run: unzip -q TheLastClue_Stage1_Fixed.zip -d .
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: TheLastClue
+          unityVersion: 6000.0.32f1
+          targetPlatform: Android
+          buildsPath: build
+          buildName: TheLastClue.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-CLUE-APK
+          path: build/Android/TheLastClue.apk
